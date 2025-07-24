@@ -19,82 +19,81 @@ export default {
 		},
 		extend: {
 			colors: {
-				border: 'rgb(var(--border) / <alpha-value>)',
-				input: {
-					DEFAULT: 'rgb(var(--input) / <alpha-value>)',
-					border: 'rgb(var(--input-border) / <alpha-value>)'
-				},
-				ring: 'rgb(var(--ring) / <alpha-value>)',
-				background: 'rgb(var(--background) / <alpha-value>)',
-				foreground: 'rgb(var(--foreground) / <alpha-value>)',
-				surface: {
-					DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
-					secondary: 'rgb(var(--surface-secondary) / <alpha-value>)'
-				},
-				
-				header: {
-					bg: 'rgb(var(--header-bg) / <alpha-value>)',
-					foreground: 'rgb(var(--header-foreground) / <alpha-value>)'
-				},
-				
-				sidebar: {
-					bg: 'rgb(var(--sidebar-bg) / <alpha-value>)',
-					foreground: 'rgb(var(--sidebar-foreground) / <alpha-value>)',
-					hover: 'rgb(var(--sidebar-hover) / <alpha-value>)',
-					selected: 'rgb(var(--sidebar-selected) / <alpha-value>)',
-					'selected-text': 'rgb(var(--sidebar-selected-text) / <alpha-value>)'
-				},
-				
-				notes: {
-					bg: 'rgb(var(--notes-bg) / <alpha-value>)',
-					border: 'rgb(var(--notes-border) / <alpha-value>)',
-					selected: 'rgb(var(--notes-selected) / <alpha-value>)',
-					'selected-border': 'rgb(var(--notes-selected-border) / <alpha-value>)'
-				},
-				
-				editor: {
-					bg: 'rgb(var(--editor-bg) / <alpha-value>)',
-					border: 'rgb(var(--editor-border) / <alpha-value>)',
-					toolbar: 'rgb(var(--editor-toolbar) / <alpha-value>)'
-				},
+				border: 'hsl(var(--border))',
+				input: 'hsl(var(--input))',
+				ring: 'hsl(var(--ring))',
+				background: 'hsl(var(--background))',
+				foreground: 'hsl(var(--foreground))',
+				surface: 'hsl(var(--surface))',
+				'surface-secondary': 'hsl(var(--surface-secondary))',
 				
 				primary: {
-					DEFAULT: 'rgb(var(--primary) / <alpha-value>)',
-					foreground: 'rgb(var(--primary-foreground) / <alpha-value>)',
-					hover: 'rgb(var(--primary-hover) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--primary))',
+					foreground: 'hsl(var(--primary-foreground))',
+					hover: 'hsl(var(--primary-hover))'
 				},
 				secondary: {
-					DEFAULT: 'rgb(var(--secondary) / <alpha-value>)',
-					foreground: 'rgb(var(--secondary-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--secondary))',
+					foreground: 'hsl(var(--secondary-foreground))'
 				},
 				destructive: {
-					DEFAULT: 'rgb(var(--destructive) / <alpha-value>)',
-					foreground: 'rgb(var(--destructive-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--destructive))',
+					foreground: 'hsl(var(--destructive-foreground))'
 				},
 				muted: {
-					DEFAULT: 'rgb(var(--muted) / <alpha-value>)',
-					foreground: 'rgb(var(--muted-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--muted))',
+					foreground: 'hsl(var(--muted-foreground))'
 				},
 				accent: {
-					DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
-					foreground: 'rgb(var(--accent-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--accent))',
+					foreground: 'hsl(var(--accent-foreground))'
 				},
 				popover: {
-					DEFAULT: 'rgb(var(--popover) / <alpha-value>)',
-					foreground: 'rgb(var(--popover-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--popover))',
+					foreground: 'hsl(var(--popover-foreground))'
 				},
 				card: {
-					DEFAULT: 'rgb(var(--card) / <alpha-value>)',
-					foreground: 'rgb(var(--card-foreground) / <alpha-value>)'
+					DEFAULT: 'hsl(var(--card))',
+					foreground: 'hsl(var(--card-foreground))'
 				},
 				
+				// Noto-specific colors
+				sidebar: {
+					DEFAULT: 'hsl(var(--sidebar))',
+					foreground: 'hsl(var(--sidebar-foreground))',
+					hover: 'hsl(var(--sidebar-hover))',
+					active: 'hsl(var(--sidebar-active))'
+				},
+				editor: {
+					bg: 'hsl(var(--editor-bg))',
+					border: 'hsl(var(--editor-border))',
+					selection: 'hsl(var(--editor-selection))'
+				},
 				status: {
-					synced: 'rgb(var(--status-synced) / <alpha-value>)',
-					pending: 'rgb(var(--status-pending) / <alpha-value>)',
-					error: 'rgb(var(--status-error) / <alpha-value>)',
-					offline: 'rgb(var(--status-offline) / <alpha-value>)',
-					syncing: 'rgb(var(--status-syncing) / <alpha-value>)'
+					success: 'hsl(var(--success))',
+					'success-bg': 'hsl(var(--success-bg))',
+					warning: 'hsl(var(--warning))',
+					'warning-bg': 'hsl(var(--warning-bg))',
+					error: 'hsl(var(--error))',
+					'error-bg': 'hsl(var(--error-bg))',
+					sync: 'hsl(var(--sync))',
+					offline: 'hsl(var(--offline))'
 				}
+			},
+			backgroundImage: {
+				'gradient-primary': 'var(--gradient-primary)',
+				'gradient-surface': 'var(--gradient-surface)',
+				'gradient-sidebar': 'var(--gradient-sidebar)'
+			},
+			boxShadow: {
+				'panel': 'var(--shadow-panel)',
+				'sm': 'var(--shadow-sm)',
+				'md': 'var(--shadow-md)',
+				'lg': 'var(--shadow-lg)'
+			},
+			transitionProperty: {
+				'fast': 'var(--transition-fast)',
+				'smooth': 'var(--transition-smooth)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

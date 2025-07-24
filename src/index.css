@@ -7,64 +7,70 @@
 @layer base {
   :root {
     /* Core backgrounds */
-    --background: 250 250 250;
-    --foreground: 17 24 39;
-    --surface: 255 255 255;
-    --surface-secondary: 248 250 252;
+    --background: 240 3% 97%;
+    --foreground: 240 6% 10%;
+    --surface: 240 5% 99%;
+    --surface-secondary: 240 4% 96%;
     
-    /* Header */
-    --header-bg: 0 102 204;
-    --header-foreground: 255 255 255;
+    /* Sidebar & Navigation */
+    --sidebar: 240 6% 10%;
+    --sidebar-foreground: 240 5% 95%;
+    --sidebar-hover: 240 5% 20%;
+    --sidebar-active: 215 28% 17%;
     
-    /* Sidebar */
-    --sidebar-bg: 248 250 252;
-    --sidebar-foreground: 55 65 81;
-    --sidebar-hover: 229 231 235;
-    --sidebar-selected: 239 246 255;
-    --sidebar-selected-text: 37 99 235;
-    
-    /* Notes list */
-    --notes-bg: 255 255 255;
-    --notes-border: 229 231 235;
-    --notes-selected: 239 246 255;
-    --notes-selected-border: 59 130 246;
-    
-    /* Editor */
-    --editor-bg: 255 255 255;
-    --editor-border: 229 231 235;
-    --editor-toolbar: 248 250 252;
+    /* Editor areas */
+    --editor-bg: 0 0% 100%;
+    --editor-border: 240 6% 90%;
+    --editor-selection: 215 100% 97%;
     
     /* Brand colors */
-    --primary: 0 102 204;
-    --primary-foreground: 255 255 255;
-    --primary-hover: 0 82 164;
+    --primary: 215 85% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 215 85% 40%;
     
     /* Status indicators */
-    --status-synced: 16 185 129;
-    --status-pending: 245 158 11;
-    --status-error: 239 68 68;
-    --status-offline: 107 114 128;
-    --status-syncing: 59 130 246;
+    --success: 142 76% 36%;
+    --success-bg: 142 76% 94%;
+    --warning: 38 92% 50%;
+    --warning-bg: 38 92% 95%;
+    --error: 0 72% 51%;
+    --error-bg: 0 72% 96%;
+    --sync: 215 85% 45%;
+    --offline: 215 14% 60%;
     
     /* UI Elements */
-    --card: 255 255 255;
-    --card-foreground: 17 24 39;
-    --popover: 255 255 255;
-    --popover-foreground: 17 24 39;
-    --secondary: 248 250 252;
-    --secondary-foreground: 17 24 39;
-    --muted: 248 250 252;
-    --muted-foreground: 107 114 128;
-    --accent: 239 246 255;
-    --accent-foreground: 17 24 39;
-    --destructive: 239 68 68;
-    --destructive-foreground: 255 255 255;
-    --border: 229 231 235;
-    --input: 255 255 255;
-    --input-border: 209 213 219;
-    --ring: 59 130 246;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --secondary: 240 4% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 4% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 215 85% 97%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 88%;
+    --input: 240 6% 88%;
+    --ring: 215 85% 45%;
     
-    --radius: 6px;
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(215 85% 45%), hsl(215 85% 55%));
+    --gradient-surface: linear-gradient(180deg, hsl(240 5% 99%), hsl(240 4% 96%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(240 6% 10%), hsl(240 5% 8%));
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(240 6% 10% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(240 6% 10% / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(240 6% 10% / 0.1);
+    --shadow-panel: 0 0 0 1px hsl(240 6% 88%), 0 2px 4px hsl(240 6% 10% / 0.05);
+    
+    /* Transitions */
+    --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --radius: 8px;
 
     --sidebar-background: 0 0% 98%;
 
@@ -85,62 +91,64 @@
 
   .dark {
     /* Core backgrounds */
-    --background: 31 41 55;
-    --foreground: 249 250 251;
-    --surface: 17 24 39;
-    --surface-secondary: 31 41 55;
+    --background: 240 6% 8%;
+    --foreground: 240 5% 95%;
+    --surface: 240 6% 10%;
+    --surface-secondary: 240 5% 12%;
     
-    /* Header */
-    --header-bg: 17 24 39;
-    --header-foreground: 249 250 251;
+    /* Sidebar & Navigation */
+    --sidebar: 240 7% 6%;
+    --sidebar-foreground: 240 5% 90%;
+    --sidebar-hover: 240 5% 15%;
+    --sidebar-active: 215 50% 25%;
     
-    /* Sidebar */
-    --sidebar-bg: 17 24 39;
-    --sidebar-foreground: 156 163 175;
-    --sidebar-hover: 55 65 81;
-    --sidebar-selected: 30 58 138;
-    --sidebar-selected-text: 147 197 253;
-    
-    /* Notes list */
-    --notes-bg: 31 41 55;
-    --notes-border: 75 85 99;
-    --notes-selected: 30 58 138;
-    --notes-selected-border: 59 130 246;
-    
-    /* Editor */
-    --editor-bg: 31 41 55;
-    --editor-border: 75 85 99;
-    --editor-toolbar: 17 24 39;
+    /* Editor areas */
+    --editor-bg: 240 6% 12%;
+    --editor-border: 240 5% 20%;
+    --editor-selection: 215 100% 15%;
     
     /* Brand colors */
-    --primary: 59 130 246;
-    --primary-foreground: 17 24 39;
-    --primary-hover: 37 99 235;
+    --primary: 215 85% 55%;
+    --primary-foreground: 240 6% 8%;
+    --primary-hover: 215 85% 60%;
     
     /* Status indicators */
-    --status-synced: 34 197 94;
-    --status-pending: 251 191 36;
-    --status-error: 248 113 113;
-    --status-offline: 156 163 175;
-    --status-syncing: 96 165 250;
+    --success: 142 76% 40%;
+    --success-bg: 142 76% 10%;
+    --warning: 38 92% 55%;
+    --warning-bg: 38 92% 12%;
+    --error: 0 72% 55%;
+    --error-bg: 0 72% 12%;
+    --sync: 215 85% 55%;
+    --offline: 215 14% 45%;
     
     /* UI Elements */
-    --card: 31 41 55;
-    --card-foreground: 249 250 251;
-    --popover: 31 41 55;
-    --popover-foreground: 249 250 251;
-    --secondary: 55 65 81;
-    --secondary-foreground: 249 250 251;
-    --muted: 55 65 81;
-    --muted-foreground: 156 163 175;
-    --accent: 30 58 138;
-    --accent-foreground: 249 250 251;
-    --destructive: 248 113 113;
-    --destructive-foreground: 17 24 39;
-    --border: 75 85 99;
-    --input: 31 41 55;
-    --input-border: 75 85 99;
-    --ring: 59 130 246;
+    --card: 240 6% 10%;
+    --card-foreground: 240 5% 95%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 240 5% 95%;
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 240 5% 95%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 4% 65%;
+    --accent: 215 85% 15%;
+    --accent-foreground: 240 5% 95%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 240 6% 8%;
+    --border: 240 5% 20%;
+    --input: 240 5% 20%;
+    --ring: 215 85% 55%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(215 85% 55%), hsl(215 85% 65%));
+    --gradient-surface: linear-gradient(180deg, hsl(240 6% 10%), hsl(240 5% 8%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(240 7% 6%), hsl(240 6% 4%));
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(240 6% 4% / 0.3);
+    --shadow-md: 0 4px 6px -1px hsl(240 6% 4% / 0.4);
+    --shadow-lg: 0 10px 15px -3px hsl(240 6% 4% / 0.5);
+    --shadow-panel: 0 0 0 1px hsl(240 5% 20%), 0 2px 4px hsl(240 6% 4% / 0.3);
   }
 }
 

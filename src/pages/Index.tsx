@@ -1,10 +1,10 @@
 import { ThemeProvider } from '@/components/noto/ThemeProvider'
-import { NewNotoApp } from '@/components/noto/NewNotoApp'
+import { NotoApp } from '@/components/noto/NotoApp'
 
 const Index = () => {
   return (
     <ThemeProvider>
-      <NewNotoApp />
+      <NotoApp />
     </ThemeProvider>
   );
 };
