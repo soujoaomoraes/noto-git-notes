@@ -36,7 +36,7 @@ export class FileSystemService {
 
   private getDefaultWorkspacePath(): string {
     const platform = window.electronAPI?.platform || 'linux'
-    const homeDir = process.env.HOME || process.env.USERPROFILE || ''
+    const homeDir = process.env.HOME || process.env.USERPROFILE || '/home/joaomoraes'
     
     switch (platform) {
       case 'darwin': // macOS

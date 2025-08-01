@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 5173, // Mudando para porta padrão do Vite
   },
+  base: "./", // Caminhos relativos para Electron
   plugins: [
     react(),
   ],

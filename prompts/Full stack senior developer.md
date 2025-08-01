@@ -53,6 +53,7 @@ docs/
 │   ├── status.md              # Status atual do projeto
 │   ├── todo.md                # Próximas tarefas e roadmap
 │   ├── changelog.md           # Histórico de mudanças
+│   ├── architecture.md        # Arquitetura do sistema
 │   ├── ER.mermaid            # Diagrama entidade-relacionamento
 │   ├── API.md                 # Documentação da API
 │   └── setup.md               # Guia de configuração
@@ -155,6 +156,25 @@ docs/
 - Status atual
 - Próximas tarefas
 - Roadmap
+
+#### 📋 architecture.md (Arquitetura do Sistema)
+**CONTEÚDO OBRIGATÓRIO:**
+- Visão geral da arquitetura
+- Diagramas de componentes
+- Padrões arquiteturais utilizados
+- Tecnologias e frameworks
+- Estrutura de camadas
+- Fluxo de dados
+- Decisões arquiteturais (ADRs)
+- Considerações de escalabilidade
+- Estratégias de cache
+- Padrões de comunicação entre serviços
+
+**NÃO CONTÉM:**
+- Status de implementação
+- Próximas tarefas
+- Regras de negócio específicas
+- Histórico de mudanças
 
 ### Regras de Não-Duplicação
 - ❌ **NUNCA** duplicar informações entre documentos

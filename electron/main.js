@@ -25,15 +25,37 @@ function createWindow() {
   })
 
   // Load the app
+  const indexPath = path.join(__dirname, '../dist/index.html')
+  console.log('Loading file:', indexPath)
+  console.log('File exists:', fs.existsSync(indexPath))
+  
+  mainWindow.loadFile(indexPath)
+  
+  // Open DevTools in development
   if (process.env.NODE_ENV === 'development') {
-    // In development, load from Vite dev server
-    mainWindow.loadURL('http://localhost:5173')
-    // Open DevTools in development
     mainWindow.webContents.openDevTools()
-  } else {
-    // In production, load the built app
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
   }
+  
+  // Log any errors
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    console.error('Failed to load:', errorCode, errorDescription)
+    console.error('Attempted path:', indexPath)
+  })
+  
+  // Log successful load
+  mainWindow.webContents.on('did-finish-load', () => {
+    console.log('✅ App loaded successfully')
+  })
+  
+  // Log console messages from renderer
+  mainWindow.webContents.on('console-message', (event, level, message, line, sourceId) => {
+    console.log(`[Renderer ${level}]: ${message} (${sourceId}:${line})`)
+  })
+  
+  // Log any errors from renderer
+  mainWindow.webContents.on('render-process-gone', (event, details) => {
+    console.error('Renderer process gone:', details.reason)
+  })
 
   // Show window when ready
   mainWindow.once('ready-to-show', () => {

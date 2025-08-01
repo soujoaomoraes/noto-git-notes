@@ -19,6 +19,7 @@ import { useTheme } from './ThemeProvider'
 import { useFileSystem } from '@/hooks/useFileSystem'
 import { useGit } from '@/hooks/useGit'
 import { FileItem } from '@/types/electron'
+import { useToast } from '@/hooks/useToast'
 
 // Função para converter FileItem para FileNode
 const convertFileItemToFileNode = (fileItem: FileItem): FileNode => {

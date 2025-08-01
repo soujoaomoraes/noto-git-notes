@@ -1,7 +1,7 @@
 # 📋 Próximas Tarefas e Roadmap - Noto
 
-**Última atualização**: Janeiro 2025  
-**Versão**: MVP Funcional - Pronto para produção
+**Última atualização**: Agosto 2024  
+**Versão**: v1.0 - MVP Funcional
 
 ## 🎯 Roadmap Geral
 
@@ -9,9 +9,9 @@
 **Objetivo**: Ter uma aplicação funcional com persistência real e Git básico
 **Status**: ✅ CONCLUÍDO
 
-### Fase 2: Qualidade e Estabilidade (Atual)
-**Objetivo**: Adicionar testes, melhorar UX e estabilizar o produto
-**Prazo**: 2-3 semanas
+### Fase 2: Correção Git e Estabilidade (Atual)
+**Objetivo**: Corrigir sincronização Git e adicionar testes
+**Prazo**: 1-2 semanas
 
 ### Fase 3: Melhorias e Funcionalidades Avançadas
 **Objetivo**: Adicionar funcionalidades avançadas e otimizações
@@ -27,7 +27,24 @@
 
 ### 🔥 Críticas (Esta Semana)
 
-#### 1. Configurar Ambiente de Testes
+#### 1. Corrigir Sincronização Git
+**Prioridade**: CRÍTICA  
+**Estimativa**: 1 dia  
+**Responsável**: João Moraes
+
+- [ ] **Investigar erro `spawn /bin/sh ENOENT`**
+  - [ ] Verificar configuração do shell no Electron
+  - [ ] Testar execução de comandos Git via IPC
+  - [ ] Implementar fallback para diferentes shells
+  - [ ] Adicionar logging detalhado para debug
+
+- [ ] **Implementar correção**
+  - [ ] Corrigir execução de comandos Git
+  - [ ] Testar sincronização manual
+  - [ ] Testar commits automáticos
+  - [ ] Validar push/pull funcionando
+
+#### 2. Configurar Ambiente de Testes
 **Prioridade**: CRÍTICA  
 **Estimativa**: 2-3 dias  
 **Responsável**: João Moraes
