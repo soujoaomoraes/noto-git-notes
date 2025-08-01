@@ -46,9 +46,13 @@ export function Editor({
     }
     
     // Set new auto-save timeout (2 seconds)
-    const timeout = setTimeout(() => {
-      onSave?.()
-      setLastSaved(new Date())
+    const timeout = setTimeout(async () => {
+      try {
+        await onSave?.()
+        setLastSaved(new Date())
+      } catch (error) {
+        console.error('Erro no auto-save:', error)
+      }
     }, 2000)
     
     setSaveTimeout(timeout)

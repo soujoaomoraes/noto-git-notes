@@ -16,140 +16,66 @@ import { GitConfigModal } from './GitConfigModal'
 import { SearchModal } from './SearchModal'
 import { StatusIndicator, type SyncStatus } from './StatusIndicator'
 import { useTheme } from './ThemeProvider'
+import { useFileSystem } from '@/hooks/useFileSystem'
+import { useGit } from '@/hooks/useGit'
+import { FileItem } from '@/types/electron'
 
-// Mock data
-const mockFiles: FileNode[] = [
-  {
-    id: '1',
-    name: 'Projetos',
-    type: 'folder',
-    path: '/Projetos',
-    children: [
-      {
-        id: '2',
-        name: 'Noto App.md',
-        type: 'file',
-        path: '/Projetos/Noto App.md',
-        status: 'modified',
-        modified: new Date('2024-01-15T10:30:00')
-      },
-      {
-        id: '3',
-        name: 'Ideas.md',
-        type: 'file',
-        path: '/Projetos/Ideas.md',
-        status: 'synced',
-        modified: new Date('2024-01-14T15:45:00')
-      }
-    ]
-  },
-  {
-    id: '4',
-    name: 'Pessoal',
-    type: 'folder',
-    path: '/Pessoal',
-    children: [
-      {
-        id: '5',
-        name: 'Diário.md',
-        type: 'file',
-        path: '/Pessoal/Diário.md',
-        status: 'syncing',
-        modified: new Date('2024-01-15T09:20:00')
-      },
-      {
-        id: '6',
-        name: 'Receitas',
-        type: 'folder',
-        path: '/Pessoal/Receitas',
-        children: [
-          {
-            id: '7',
-            name: 'Brigadeiro.md',
-            type: 'file',
-            path: '/Pessoal/Receitas/Brigadeiro.md',
-            status: 'synced',
-            modified: new Date('2024-01-10T14:30:00')
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: '8',
-    name: 'Trabalho.md',
-    type: 'file',
-    path: '/Trabalho.md',
-    status: 'error',
-    modified: new Date('2024-01-12T08:15:00')
+// Função para converter FileItem para FileNode
+const convertFileItemToFileNode = (fileItem: FileItem): FileNode => {
+  return {
+    id: fileItem.path,
+    name: fileItem.name,
+    type: fileItem.isDirectory ? 'folder' : 'file',
+    path: fileItem.path,
+    status: 'synced' as SyncStatus, // TODO: Implementar status real
+    modified: fileItem.stats.mtime,
+    children: [] // TODO: Implementar estrutura hierárquica
   }
-]
-
-const mockContent = `# Noto - Aplicativo de Notas
-
-## Sobre o Projeto
-
-O **Noto** é um aplicativo moderno de anotações em Markdown com as seguintes funcionalidades:
-
-- ✅ Editor Markdown com preview em tempo real
-- ✅ Integração com Git para sincronização
-- ✅ Organização hierárquica de arquivos
-- ✅ Busca rápida por conteúdo
-- ✅ Temas claro e escuro
-- ✅ Atalhos de teclado intuitivos
-
-## Atalhos Disponíveis
-
-- **Ctrl+N** - Nova nota
-- **Ctrl+S** - Salvar
-- **Ctrl+Shift+S** - Sincronizar
-- **Ctrl+K** - Busca rápida
-- **Ctrl+Shift+B** - Negrito
-- **Ctrl+Shift+I** - Itálico
-
-## Funcionalidades
-
-### Salvamento Automático
-As notas são salvas automaticamente após 2 segundos de inatividade.
-
-### Status de Sincronização
-- 🟢 **Sincronizado** - Arquivo está em sinc com o repositório
-- 🟡 **Modificado** - Arquivo foi alterado localmente
-- 🔄 **Sincronizando** - Upload em andamento
-- 🔴 **Erro** - Falha na sincronização
-- ⚫ **Offline** - Sem conexão com o repositório
-
-### Exemplo de Código
-
-\`\`\`javascript
-function saveNote(content) {
-  localStorage.setItem('currentNote', content);
-  syncWithGit(content);
 }
-\`\`\`
-
----
-
-*Desenvolvido com React, TypeScript e muito ❤️*`
 
 export function NotoApp() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [activeFile, setActiveFile] = useState<FileNode | null>(mockFiles[0].children?.[0] || null)
   const [gitConfigOpen, setGitConfigOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [editorContent, setEditorContent] = useState(mockContent)
-  const [appStatus, setAppStatus] = useState<SyncStatus>('synced')
   const [isOffline, setIsOffline] = useState(false)
+
+  // Hooks para serviços
+  const {
+    files,
+    currentFile,
+    currentContent,
+    loading,
+    error,
+    loadFiles,
+    loadFileContent,
+    saveFile,
+    createFile,
+    createDirectory,
+    selectWorkspace
+  } = useFileSystem()
+
+  const {
+    gitStatus,
+    loading: gitLoading,
+    error: gitError,
+    isInitialized,
+    checkGitStatus,
+    initializeRepository,
+    autoCommit,
+    sync
+  } = useGit()
+
+  // Converter arquivos reais para FileNode
+  const fileNodes: FileNode[] = files.map(convertFileItemToFileNode)
+  const activeFile = currentFile ? fileNodes.find(f => f.path === currentFile) : null
 
   // Simulate offline detection
   useEffect(() => {
     const handleOnline = () => {
       setIsOffline(false)
-      setAppStatus('synced')
     }
     const handleOffline = () => {
       setIsOffline(true)
-      setAppStatus('offline')
     }
 
     window.addEventListener('online', handleOnline)
@@ -188,56 +114,82 @@ export function NotoApp() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const handleFileSelect = (file: FileNode) => {
-    setActiveFile(file)
-    // In a real app, load the file content here
-    if (file.id === '2') {
-      setEditorContent(mockContent)
+  const handleFileSelect = async (file: FileNode) => {
+    if (file.type === 'file') {
+      await loadFileContent(file.path)
+    }
+  }
+
+  const handleCreateFile = async () => {
+    const fileName = `Nova Nota ${Date.now()}.md`
+    const content = `# Nova Nota\n\nComece a escrever...`
+    
+    const filePath = await createFile(fileName, content)
+    if (filePath) {
+      console.log('Arquivo criado:', filePath)
+    }
+  }
+
+  const handleCreateFolder = async () => {
+    const folderName = `Nova Pasta ${Date.now()}`
+    
+    console.log('Tentando criar pasta:', folderName)
+    const dirPath = await createDirectory(folderName)
+    if (dirPath) {
+      console.log('✅ Pasta criada com sucesso:', dirPath)
+      // Recarregar arquivos para mostrar a nova pasta
+      await loadFiles()
     } else {
-      setEditorContent(`# ${file.name}\n\nConteúdo da nota...`)
+      console.error('❌ Falha ao criar pasta:', folderName)
     }
   }
 
-  const handleCreateFile = () => {
-    const newFile: FileNode = {
-      id: Date.now().toString(),
-      name: 'Nova Nota.md',
-      type: 'file',
-      path: '/Nova Nota.md',
-      status: 'modified',
-      modified: new Date()
-    }
-    setActiveFile(newFile)
-    setEditorContent('# Nova Nota\n\nComece a escrever...')
-  }
-
-  const handleCreateFolder = () => {
-    // In a real app, this would create a new folder
-    console.log('Creating new folder...')
-  }
-
-  const handleSave = () => {
-    console.log('Saving file:', activeFile?.name)
-    if (activeFile) {
-      // Simulate save
-      setAppStatus('syncing')
-      setTimeout(() => {
-        setAppStatus('synced')
-      }, 1500)
+  const handleSave = async () => {
+    if (currentFile && currentContent !== undefined) {
+      const success = await saveFile(currentContent)
+      if (success) {
+        console.log('Arquivo salvo:', currentFile)
+      }
     }
   }
 
-  const handleSync = () => {
+  const handleSync = async () => {
     if (isOffline) return
     
-    console.log('Syncing with Git...')
-    setAppStatus('syncing')
+    console.log('Sincronizando com Git...')
     
-    // Simulate sync process
-    setTimeout(() => {
-      const success = Math.random() > 0.2 // 80% success rate
-      setAppStatus(success ? 'synced' : 'error')
-    }, 2000)
+    // Primeiro fazer commit automático
+    const commitSuccess = await autoCommit()
+    if (commitSuccess) {
+      // Depois sincronizar
+      const syncSuccess = await sync()
+      if (syncSuccess) {
+        console.log('Sincronização realizada com sucesso')
+      }
+    }
+  }
+
+  const handleSelectWorkspace = async () => {
+    const workspacePath = await selectWorkspace()
+    if (workspacePath) {
+      console.log('Workspace selecionado:', workspacePath)
+    }
+  }
+
+  const handleInitializeGit = async () => {
+    const success = await initializeRepository()
+    if (success) {
+      console.log('Repositório Git inicializado')
+    }
+  }
+
+  // Determinar status da aplicação
+  const getAppStatus = (): SyncStatus => {
+    if (isOffline) return 'offline'
+    if (gitLoading) return 'syncing'
+    if (gitError) return 'error'
+    if (gitStatus.hasChanges) return 'modified'
+    return 'synced'
   }
 
   return (
@@ -278,6 +230,7 @@ export function NotoApp() {
             variant="outline"
             size="sm"
             onClick={handleCreateFile}
+            disabled={loading}
           >
             <Plus className="h-4 w-4 mr-2" />
             Nova Nota
@@ -297,7 +250,7 @@ export function NotoApp() {
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
         <Sidebar
-          files={mockFiles}
+          files={fileNodes}
           activeFile={activeFile?.id}
           onFileSelect={handleFileSelect}
           onCreateFile={handleCreateFile}
@@ -311,11 +264,14 @@ export function NotoApp() {
           {activeFile ? (
             <Editor
               fileName={activeFile.name}
-              content={editorContent}
-              onChange={setEditorContent}
+              content={currentContent || ''}
+              onChange={(content) => {
+                // Auto-save será implementado no Editor
+                console.log('Conteúdo alterado:', content)
+              }}
               onSave={handleSave}
               onSync={handleSync}
-              status={activeFile.status || appStatus}
+              status={getAppStatus()}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center bg-surface">
@@ -327,10 +283,22 @@ export function NotoApp() {
                 <p className="text-muted-foreground mb-6">
                   Escolha uma nota na barra lateral ou crie uma nova
                 </p>
-                <Button onClick={handleCreateFile}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nova Nota
-                </Button>
+                <div className="space-y-2">
+                  <Button onClick={handleCreateFile} disabled={loading}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nova Nota
+                  </Button>
+                  <Button onClick={handleSelectWorkspace} variant="outline" disabled={loading}>
+                    <Folder className="h-4 w-4 mr-2" />
+                    Selecionar Workspace
+                  </Button>
+                  {!isInitialized && (
+                    <Button onClick={handleInitializeGit} variant="outline" disabled={gitLoading}>
+                      <Settings className="h-4 w-4 mr-2" />
+                      Inicializar Git
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -346,9 +314,18 @@ export function NotoApp() {
       <SearchModal
         open={searchOpen}
         onOpenChange={setSearchOpen}
-        files={mockFiles}
+        files={fileNodes}
         onFileSelect={handleFileSelect}
       />
+
+      {/* Error Display */}
+      {(error || gitError) && (
+        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-300 text-red-800 px-4 py-2 rounded shadow-lg">
+          <div className="font-medium">Erro:</div>
+          {error && <div>Sistema de Arquivos: {error}</div>}
+          {gitError && <div>Git: {gitError}</div>}
+        </div>
+      )}
     </div>
   )
 }
