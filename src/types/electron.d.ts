@@ -43,6 +43,8 @@ export interface FileItem {
   }
 }
 
+export type SyncStatus = 'synced' | 'syncing' | 'error' | 'offline' | 'modified'
+
 export interface GitStatus {
   isRepository: boolean
   hasChanges: boolean

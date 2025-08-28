@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { toast } from 'sonner'
 import { fileSystemService } from '@/services/FileSystemService'
 import { FileItem } from '@/types/electron'
 
@@ -55,10 +56,13 @@ export function useFileSystem() {
       const success = await fileSystemService.writeFile(currentFile, content)
       if (success) {
         setCurrentContent(content)
+        toast.success('Arquivo salvo com sucesso!')
       }
       return success
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao salvar arquivo')
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao salvar arquivo'
+      setError(errorMessage)
+      toast.error(errorMessage)
       console.error('Error saving file:', err)
       return false
     } finally {
@@ -74,15 +78,16 @@ export function useFileSystem() {
       
       const filePath = await fileSystemService.createFile(fileName, content)
       if (filePath) {
-        // Recarregar lista de arquivos
+        toast.success(`Arquivo "${fileName}" criado com sucesso!`)
         await loadFiles()
-        // Abrir o novo arquivo
         await loadFileContent(filePath)
         return filePath
       }
       return null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao criar arquivo')
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar arquivo'
+      setError(errorMessage)
+      toast.error(errorMessage)
       console.error('Error creating file:', err)
       return null
     } finally {
@@ -98,13 +103,15 @@ export function useFileSystem() {
       
       const dirPath = await fileSystemService.createDirectory(dirName)
       if (dirPath) {
-        // Recarregar lista de arquivos
+        toast.success(`Pasta "${dirName}" criada com sucesso!`)
         await loadFiles()
         return dirPath
       }
       return null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao criar pasta')
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar pasta'
+      setError(errorMessage)
+      toast.error(errorMessage)
       console.error('Error creating directory:', err)
       return null
     } finally {

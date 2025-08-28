@@ -57,6 +57,7 @@ export function NotoApp() {
 
   const {
     gitStatus,
+    syncStatus,
     loading: gitLoading,
     error: gitError,
     isInitialized,
@@ -69,24 +70,6 @@ export function NotoApp() {
   // Converter arquivos reais para FileNode
   const fileNodes: FileNode[] = files.map(convertFileItemToFileNode)
   const activeFile = currentFile ? fileNodes.find(f => f.path === currentFile) : null
-
-  // Simulate offline detection
-  useEffect(() => {
-    const handleOnline = () => {
-      setIsOffline(false)
-    }
-    const handleOffline = () => {
-      setIsOffline(true)
-    }
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -155,19 +138,7 @@ export function NotoApp() {
   }
 
   const handleSync = async () => {
-    if (isOffline) return
-    
-    console.log('Sincronizando com Git...')
-    
-    // Primeiro fazer commit automático
-    const commitSuccess = await autoCommit()
-    if (commitSuccess) {
-      // Depois sincronizar
-      const syncSuccess = await sync()
-      if (syncSuccess) {
-        console.log('Sincronização realizada com sucesso')
-      }
-    }
+    await sync()
   }
 
   const handleSelectWorkspace = async () => {
@@ -182,15 +153,6 @@ export function NotoApp() {
     if (success) {
       console.log('Repositório Git inicializado')
     }
-  }
-
-  // Determinar status da aplicação
-  const getAppStatus = (): SyncStatus => {
-    if (isOffline) return 'offline'
-    if (gitLoading) return 'syncing'
-    if (gitError) return 'error'
-    if (gitStatus.hasChanges) return 'modified'
-    return 'synced'
   }
 
   return (
@@ -208,9 +170,7 @@ export function NotoApp() {
           
           <h1 className="text-lg font-semibold text-foreground">Noto</h1>
           
-          {isOffline && (
-            <StatusIndicator status="offline" showText className="ml-2" />
-          )}
+          <StatusIndicator status={syncStatus} showText className="ml-2" />
         </div>
 
         <div className="flex items-center gap-2">
@@ -272,7 +232,6 @@ export function NotoApp() {
               }}
               onSave={handleSave}
               onSync={handleSync}
-              status={getAppStatus()}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center bg-surface">

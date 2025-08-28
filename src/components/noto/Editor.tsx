@@ -9,7 +9,8 @@ import {
   Maximize2,
   Minimize2
 } from 'lucide-react'
-import { StatusIndicator, type SyncStatus } from './StatusIndicator'
+import { StatusIndicator } from './StatusIndicator'
+import { useGit } from '@/hooks/useGit'
 
 interface EditorProps {
   fileName?: string
@@ -17,7 +18,6 @@ interface EditorProps {
   onChange?: (content: string) => void
   onSave?: () => void
   onSync?: () => void
-  status?: SyncStatus
   className?: string
 }
 
@@ -27,9 +27,9 @@ export function Editor({
   onChange,
   onSave,
   onSync,
-  status = 'synced',
   className
 }: EditorProps) {
+  const { syncStatus } = useGit()
   const [localContent, setLocalContent] = useState(content)
   const [isPreviewMode, setIsPreviewMode] = useState(false)
   const [saveTimeout, setSaveTimeout] = useState<NodeJS.Timeout>()
@@ -143,7 +143,7 @@ export function Editor({
         <div className="flex items-center gap-3">
           <FileText className="h-5 w-5 text-muted-foreground" />
           <span className="font-medium text-foreground">{fileName}</span>
-          <StatusIndicator status={status} showText />
+          <StatusIndicator status={syncStatus} showText />
         </div>
 
         <div className="flex items-center gap-2">
@@ -175,7 +175,7 @@ export function Editor({
             variant="default"
             size="sm"
             onClick={onSync}
-            disabled={status === 'syncing'}
+            disabled={syncStatus === 'syncing'}
           >
             <GitBranch className="h-4 w-4 mr-2" />
             Sincronizar

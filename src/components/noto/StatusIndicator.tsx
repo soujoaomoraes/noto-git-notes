@@ -2,7 +2,7 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 import { Loader2, Wifi, WifiOff, Check, AlertTriangle, X } from 'lucide-react'
 
-export type SyncStatus = 'synced' | 'syncing' | 'error' | 'offline' | 'modified'
+import { SyncStatus } from '@/types/electron'
 
 interface StatusIndicatorProps {
   status: SyncStatus

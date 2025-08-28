@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
+import { toast } from 'sonner'
 import { gitService } from '@/services/GitService'
-import { GitStatus } from '@/types/electron'
+import { GitStatus, SyncStatus } from '@/types/electron'
 
 export function useGit() {
   const [gitStatus, setGitStatus] = useState<GitStatus>({
@@ -10,12 +11,17 @@ export function useGit() {
     unstagedFiles: [],
     untrackedFiles: []
   })
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isInitialized, setIsInitialized] = useState(false)
 
   // Verificar status do Git
   const checkGitStatus = useCallback(async () => {
+    if (!navigator.onLine) {
+      setSyncStatus('offline')
+      return
+    }
     try {
       setLoading(true)
       setError(null)
@@ -23,8 +29,14 @@ export function useGit() {
       const status = await gitService.checkGitStatus()
       setGitStatus(status)
       setIsInitialized(status.isRepository)
+      if (status.hasChanges) {
+        setSyncStatus('modified')
+      } else {
+        setSyncStatus('synced')
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao verificar status do Git')
+      setSyncStatus('error')
       console.error('Error checking Git status:', err)
     } finally {
       setLoading(false)
@@ -39,12 +51,15 @@ export function useGit() {
       
       const success = await gitService.initializeRepository()
       if (success) {
+        toast.success('Repositório Git inicializado com sucesso!')
         setIsInitialized(true)
         await checkGitStatus()
       }
       return success
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao inicializar repositório Git')
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao inicializar repositório Git'
+      setError(errorMessage)
+      toast.error(errorMessage)
       console.error('Error initializing Git repository:', err)
       return false
     } finally {
@@ -74,17 +89,26 @@ export function useGit() {
 
   // Sincronizar com repositório remoto
   const sync = useCallback(async () => {
+    const toastId = toast.loading('Sincronizando com o repositório remoto...')
+    setSyncStatus('syncing')
     try {
       setLoading(true)
       setError(null)
       
       const success = await gitService.sync()
       if (success) {
-        await checkGitStatus()
+        toast.success('Sincronização concluída com sucesso!', { id: toastId })
+        await checkGitStatus() // This will set status to 'synced'
+      } else {
+        toast.error('Falha na sincronização.', { id: toastId })
+        setSyncStatus('error')
       }
       return success
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao sincronizar')
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao sincronizar'
+      setError(errorMessage)
+      toast.error(errorMessage, { id: toastId })
+      setSyncStatus('error')
       console.error('Error syncing:', err)
       return false
     } finally {
@@ -134,13 +158,25 @@ export function useGit() {
     }
   }, [])
 
-  // Verificar status na inicialização
+  // Verificar status na inicialização e monitorar status online/offline
   useEffect(() => {
     checkGitStatus()
+
+    const handleOnline = () => checkGitStatus()
+    const handleOffline = () => setSyncStatus('offline')
+
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
   }, [checkGitStatus])
 
   return {
     gitStatus,
+    syncStatus,
     loading,
     error,
     isInitialized,
