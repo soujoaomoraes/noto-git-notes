@@ -179,36 +179,36 @@ ipcMain.handle('file-system:rename-item', async (event, oldPath, newPath) => {
 })
 
 // Git operations
-ipcMain.handle('git:init', async (event, repoPath) => {
+const executeGitCommand = (args, repoPath) => {
   return new Promise((resolve) => {
-    exec('git init', { cwd: repoPath }, (error, stdout, stderr) => {
+    const command = 'git'
+    exec(`${command} ${args.join(' ')}`, { cwd: repoPath }, (error, stdout, stderr) => {
       if (error) {
-        resolve({ success: false, error: error.message })
+        // Log the full error, including stderr
+        console.error(`Error executing git ${args.join(' ')}:`, stderr)
+        resolve({ success: false, error: stderr || error.message })
       } else {
         resolve({ success: true, output: stdout })
       }
     })
   })
+}
+
+ipcMain.handle('git:init', async (event, repoPath) => {
+  return executeGitCommand(['init'], repoPath)
 })
 
 ipcMain.handle('git:add', async (event, repoPath, files = []) => {
-  return new Promise((resolve) => {
-    const args = files.length > 0 ? files : ['.']
-    exec(`git add ${args.join(' ')}`, { cwd: repoPath }, (error, stdout, stderr) => {
-      if (error) {
-        resolve({ success: false, error: error.message })
-      } else {
-        resolve({ success: true, output: stdout })
-      }
-    })
-  })
+  const args = ['add', ...(files.length > 0 ? files : ['.'])]
+  return executeGitCommand(args, repoPath)
 })
 
 ipcMain.handle('git:commit', async (event, repoPath, message) => {
+  // Using shell: true here to handle quotes in message correctly
   return new Promise((resolve) => {
-    exec(`git commit -m "${message}"`, { cwd: repoPath }, (error, stdout, stderr) => {
+    exec(`git commit -m "${message}"`, { cwd: repoPath, shell: true }, (error, stdout, stderr) => {
       if (error) {
-        resolve({ success: false, error: error.message })
+        resolve({ success: false, error: stderr || error.message })
       } else {
         resolve({ success: true, output: stdout })
       }
@@ -217,39 +217,15 @@ ipcMain.handle('git:commit', async (event, repoPath, message) => {
 })
 
 ipcMain.handle('git:push', async (event, repoPath, remote = 'origin', branch = 'main') => {
-  return new Promise((resolve) => {
-    exec(`git push ${remote} ${branch}`, { cwd: repoPath }, (error, stdout, stderr) => {
-      if (error) {
-        resolve({ success: false, error: error.message })
-      } else {
-        resolve({ success: true, output: stdout })
-      }
-    })
-  })
+  return executeGitCommand(['push', remote, branch], repoPath)
 })
 
 ipcMain.handle('git:status', async (event, repoPath) => {
-  return new Promise((resolve) => {
-    exec('git status --porcelain', { cwd: repoPath }, (error, stdout, stderr) => {
-      if (error) {
-        resolve({ success: false, error: error.message })
-      } else {
-        resolve({ success: true, output: stdout })
-      }
-    })
-  })
+  return executeGitCommand(['status', '--porcelain'], repoPath)
 })
 
 ipcMain.handle('git:remote-add', async (event, repoPath, name, url) => {
-  return new Promise((resolve) => {
-    exec(`git remote add ${name} ${url}`, { cwd: repoPath }, (error, stdout, stderr) => {
-      if (error) {
-        resolve({ success: false, error: error.message })
-      } else {
-        resolve({ success: true, output: stdout })
-      }
-    })
-  })
+  return executeGitCommand(['remote', 'add', name, url], repoPath)
 })
 
 // Dialog handlers

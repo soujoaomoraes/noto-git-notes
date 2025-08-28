@@ -5,17 +5,14 @@ export class FileSystemService {
   private currentFile: string | null = null
 
   constructor() {
-    // Inicializar com workspace padrão ou último usado
-    this.initializeWorkspace()
+    // O construtor agora é síncrono e não faz I/O.
+    this.workspacePath = this.getDefaultWorkspacePath()
   }
 
-  private async initializeWorkspace() {
-    // Por enquanto, usar um workspace padrão
-    // TODO: Implementar seleção de workspace
-    this.workspacePath = this.getDefaultWorkspacePath()
-    console.log('FileSystemService: Workspace inicializado:', this.workspacePath)
+  async initialize() {
+    // A inicialização assíncrona agora é explícita.
+    console.log('FileSystemService: Inicializando com workspace:', this.workspacePath)
     
-    // Verificar se o workspace existe, se não, criar
     try {
       const result = await window.electronAPI.readDirectory(this.workspacePath)
       if (!result.success) {

@@ -5,12 +5,14 @@ export class GitService {
   private isInitialized: boolean = false
 
   constructor() {
-    this.initialize()
+    // Construtor síncrono.
+    this.workspacePath = this.getDefaultWorkspacePath()
   }
 
-  private async initialize() {
-    // TODO: Carregar workspace path do FileSystemService
-    this.workspacePath = this.getDefaultWorkspacePath()
+  async initialize() {
+    // Inicialização assíncrona explícita.
+    console.log('GitService: Inicializando...')
+    await this.checkGitStatus()
   }
 
   private getDefaultWorkspacePath(): string {
